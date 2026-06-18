@@ -191,42 +191,6 @@ Answer:"""
             logger.error(f"LLM answer generation failed: {e}")
             return self._demo_answer(query, paid_contents)
 
-        source_list = "\n".join(
-            [f"- [Source {i + 1}]: {pc.url}" for i, pc in enumerate(paid_contents)]
-        )
-
-        prompt = f"""You are Praeco, an AI that generates answers while properly crediting paid content sources.
-
-User Question: {query}
-
-PAID SOURCES (you must cite these in your answer with [Source N] notation):
-{paid_context}
-{free_context}
-
-Instructions:
-1. Write a comprehensive, accurate answer to the question
-2. For every key claim, cite the source using [Source N] notation
-3. Be factual and informative
-4. Keep the answer focused (300-500 words)
-5. End with "Sources used:" followed by the list
-
-Available sources for citation:
-{source_list}
-
-Answer:"""
-
-        try:
-            message = self.client.messages.create(
-                model=settings.LLM_MODEL,
-                max_tokens=1000,
-                messages=[{"role": "user", "content": prompt}],
-            )
-            return message.content[0].text
-
-        except Exception as e:
-            logger.error(f"LLM answer generation failed: {e}")
-            return self._demo_answer(query, paid_contents)
-
     def _demo_answer(self, query: str, paid_contents: List[PaidContent]) -> str:
         """Fallback demo answer when LLM is not configured."""
         sources = "\n".join(
