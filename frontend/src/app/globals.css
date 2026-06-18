@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #0a0a0f;
+    --foreground: #e8e6e0;
+    --muted: #6b6870;
+    --accent: #c8832b;
+    --border: #2a2830;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .payment-flash {
+    animation: payment-flash 0.6s ease-out;
+  }
+
+  @keyframes payment-flash {
+    0% { background-color: rgba(200, 131, 43, 0.3); }
+    100% { background-color: transparent; }
+  }
+
+  .typing-cursor::after {
+    content: '|';
+    animation: blink 0.7s infinite;
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #c8832b, #e8c07f);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .arc-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+    background: rgba(79, 95, 255, 0.15);
+    border: 1px solid rgba(79, 95, 255, 0.3);
+    color: #9cb2ff;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111118;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a3840;
+  border-radius: 3px;
+}
