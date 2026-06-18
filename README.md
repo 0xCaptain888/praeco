@@ -47,7 +47,7 @@ Frontend (Next.js)  →  FastAPI Backend  →  Praeco Agent Core
 - Python 3.11+
 - Node.js 20+
 - Circle API Key (get at [developers.circle.com](https://developers.circle.com))
-- DeepSeek API Key (for LLM — get at [platform.deepseek.com](https://platform.deepseek.com)) **or** Anthropic API Key
+- DeepSeek API Key (for LLM — get at [platform.deepseek.com](https://platform.deepseek.com))
 - Serper API Key (for web search, free tier available)
 
 ### 1. Clone & Setup

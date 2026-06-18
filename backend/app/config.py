@@ -8,8 +8,7 @@ from typing import Optional
 
 
 class Settings(BaseSettings):
-    # Core API Keys (all optional — demo mode if blank)
-    ANTHROPIC_API_KEY: str = ""
+    # Core API Keys
     DEEPSEEK_API_KEY: str = ""
     DEEPSEEK_BASE_URL: str = "https://api.deepseek.com/v1"
     CIRCLE_API_KEY: str = ""
@@ -30,7 +29,7 @@ class Settings(BaseSettings):
     # Application defaults
     DEFAULT_QUERY_BUDGET: float = 0.01
     DEFAULT_CITATION_FEE: float = 0.001
-    LLM_MODEL: str = "claude-sonnet-4-6"
+    LLM_MODEL: str = "deepseek-chat"
     FRONTEND_URL: str = "http://localhost:3000"
     ENVIRONMENT: str = "development"
 

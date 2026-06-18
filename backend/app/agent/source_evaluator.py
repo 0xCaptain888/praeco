@@ -10,29 +10,12 @@ from dataclasses import dataclass
 from typing import List, Optional, Dict
 from datetime import datetime, timedelta
 
-import anthropic
 from openai import OpenAI
 
 from app.config import settings
 from app.agent.query_planner import SearchPlan
 
 logger = logging.getLogger(__name__)
-
-
-def _get_llm_client():
-    """Return (provider, client) tuple based on available API keys."""
-    if settings.DEEPSEEK_API_KEY and not settings.DEEPSEEK_API_KEY.startswith("your-"):
-        client = OpenAI(
-            api_key=settings.DEEPSEEK_API_KEY,
-            base_url=settings.DEEPSEEK_BASE_URL,
-        )
-        return "deepseek", client
-    if settings.ANTHROPIC_API_KEY and not settings.ANTHROPIC_API_KEY.startswith(
-        "sk-ant-your"
-    ):
-        client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
-        return "anthropic", client
-    return None, None
 
 
 @dataclass
@@ -70,9 +53,24 @@ class SourceEvaluator:
     """
 
     def __init__(self):
-        self.llm_provider, self.client = _get_llm_client()
         self._cache: Dict[str, dict] = {}  # Simple in-memory cache
         self._cache_ttl = timedelta(hours=24)
+
+        # Initialize DeepSeek client
+        if settings.DEEPSEEK_API_KEY and not settings.DEEPSEEK_API_KEY.startswith(
+            "your-"
+        ):
+            self.client = OpenAI(
+                api_key=settings.DEEPSEEK_API_KEY,
+                base_url=settings.DEEPSEEK_BASE_URL,
+            )
+            self.llm_available = True
+        else:
+            self.client = None
+            self.llm_available = False
+            logger.warning(
+                "DeepSeek API key not configured — using heuristic relevance scoring"
+            )
 
     async def evaluate(
         self,
@@ -169,11 +167,10 @@ class SourceEvaluator:
 
     async def _evaluate_relevance(self, source: RawSource, query: str) -> float:
         """
-        Use LLM to score relevance of a source snippet to the query.
+        Use DeepSeek to score relevance of a source snippet to the query.
         Returns float 0.0 - 1.0.
         """
-        # If no LLM configured, use heuristic scoring
-        if self.llm_provider is None:
+        if not self.llm_available:
             return self._heuristic_relevance(source, query)
 
         try:
@@ -194,53 +191,12 @@ Return ONLY a decimal number between 0.0 and 1.0.
 
 Score:"""
 
-            if self.llm_provider == "anthropic":
-                message = self.client.messages.create(
-                    model=settings.LLM_MODEL,
-                    max_tokens=10,
-                    messages=[{"role": "user", "content": prompt}],
-                )
-                score_text = message.content[0].text.strip()
-            else:  # deepseek (OpenAI-compatible)
-                response = self.client.chat.completions.create(
-                    model="deepseek-chat",
-                    max_tokens=10,
-                    messages=[{"role": "user", "content": prompt}],
-                )
-                score_text = response.choices[0].message.content.strip()
-
-            score = float(score_text)
-            return max(0.0, min(1.0, score))
-
-        except Exception as e:
-            logger.warning(f"LLM evaluation failed for {source.url}: {e}")
-            return self._heuristic_relevance(source, query)
-
-        try:
-            prompt = f"""Rate how relevant this source is for answering the query.
-
-Query: {query}
-
-Source Title: {source.title}
-Source Domain: {source.domain}
-Source Snippet: {source.snippet[:500]}
-
-Return ONLY a decimal number between 0.0 and 1.0.
-- 1.0 = Perfectly answers the query
-- 0.7 = Highly relevant, contains key information
-- 0.5 = Somewhat relevant, partial information
-- 0.3 = Marginally relevant, tangential
-- 0.0 = Not relevant
-
-Score:"""
-
-            message = self.client.messages.create(
+            response = self.client.chat.completions.create(
                 model=settings.LLM_MODEL,
                 max_tokens=10,
                 messages=[{"role": "user", "content": prompt}],
             )
-
-            score_text = message.content[0].text.strip()
+            score_text = response.choices[0].message.content.strip()
             score = float(score_text)
             return max(0.0, min(1.0, score))
 
