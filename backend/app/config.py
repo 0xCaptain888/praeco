@@ -2,6 +2,7 @@
 Praeco Application Configuration
 Reads from environment variables / .env file
 """
+
 from pydantic_settings import BaseSettings
 from typing import Optional
 
@@ -9,6 +10,8 @@ from typing import Optional
 class Settings(BaseSettings):
     # Core API Keys (all optional — demo mode if blank)
     ANTHROPIC_API_KEY: str = ""
+    DEEPSEEK_API_KEY: str = ""
+    DEEPSEEK_BASE_URL: str = "https://api.deepseek.com/v1"
     CIRCLE_API_KEY: str = ""
     SERPER_API_KEY: str = ""
 
@@ -42,11 +45,25 @@ class Settings(BaseSettings):
     def model_post_init(self, __context):
         """Auto-fix DATABASE_URL to use async driver."""
         # Convert sqlite:// -> sqlite+aiosqlite://
-        if self.DATABASE_URL.startswith("sqlite://") and "+aiosqlite" not in self.DATABASE_URL:
-            object.__setattr__(self, "DATABASE_URL", self.DATABASE_URL.replace("sqlite://", "sqlite+aiosqlite://", 1))
+        if (
+            self.DATABASE_URL.startswith("sqlite://")
+            and "+aiosqlite" not in self.DATABASE_URL
+        ):
+            object.__setattr__(
+                self,
+                "DATABASE_URL",
+                self.DATABASE_URL.replace("sqlite://", "sqlite+aiosqlite://", 1),
+            )
         # Convert postgresql:// -> postgresql+asyncpg://
-        if self.DATABASE_URL.startswith("postgresql://") and "+asyncpg" not in self.DATABASE_URL:
-            object.__setattr__(self, "DATABASE_URL", self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1))
+        if (
+            self.DATABASE_URL.startswith("postgresql://")
+            and "+asyncpg" not in self.DATABASE_URL
+        ):
+            object.__setattr__(
+                self,
+                "DATABASE_URL",
+                self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1),
+            )
 
 
 settings = Settings()

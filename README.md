@@ -47,13 +47,13 @@ Frontend (Next.js)  →  FastAPI Backend  →  Praeco Agent Core
 - Python 3.11+
 - Node.js 20+
 - Circle API Key (get at [developers.circle.com](https://developers.circle.com))
-- Anthropic API Key (for LLM)
+- DeepSeek API Key (for LLM — get at [platform.deepseek.com](https://platform.deepseek.com)) **or** Anthropic API Key
 - Serper API Key (for web search, free tier available)
 
 ### 1. Clone & Setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/praeco.git
+git clone https://github.com/0xCaptain888/praeco.git
 cd praeco
 cp .env.example .env
 # Edit .env with your API keys
